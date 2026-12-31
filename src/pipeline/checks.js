@@ -41,8 +41,8 @@ function contentKey(filing) {
 
 export function runChecks({ company, filings, flags }, today = new Date()) {
   const found = [...flags];
-  const add = (level, code, recordId, message) =>
-    found.push({ level, code, recordId, message });
+  const add = (level, code, recordId, message, details) =>
+    found.push({ level, code, recordId, message, ...details });
 
   // 1. Duplicates
   const seen = new Map();
@@ -122,14 +122,18 @@ export function runChecks({ company, filings, flags }, today = new Date()) {
     }
   }
 
-  // 6. Revenue 10x away from BOTH of the two nearest years
+  // 6. Revenue 10x away from BOTH of the two nearest years (by year, not position)
   const series = current
     .filter((f) => f.form === "Accounts" && f.revenueInr > 0 && startYear(f.financial_year) !== null)
     .sort((a, b) => a.financial_year.localeCompare(b.financial_year));
   series.forEach((f, i) => {
     const near = series
-      .map((other, j) => ({ other, gap: Math.abs(i - j) }))
-      .filter((n) => n.gap > 0)
+      .map((other, j) => ({
+        other,
+        same: i === j,
+        gap: Math.abs(startYear(other.financial_year) - startYear(f.financial_year)),
+      }))
+      .filter((n) => !n.same)
       .sort((a, b) => a.gap - b.gap)
       .slice(0, 2)
       .map((n) => n.other.revenueInr);
@@ -147,9 +151,10 @@ export function runChecks({ company, filings, flags }, today = new Date()) {
 
   const born = current.find((f) => f.form === "Incorporation" && f.filedDate)?.filedDate;
   const years = current.map((f) => startYear(f.financial_year)).filter((y) => y !== null);
-  const first = born
-    ? Number(born.slice(0, 4)) - (Number(born.slice(5, 7)) < 4 ? 1 : 0)
-    : Math.min(...years);
+  // Companies Act s.2(41): incorporated on or after 1 January, the first
+  // financial year ends on 31 March of the FOLLOWING year. So the first
+  // expected FY always starts in the incorporation's calendar year.
+  const first = born ? Number(born.slice(0, 4)) : Math.min(...years);
 
   if (!Number.isFinite(first)) {
     add("missing", "CANNOT_CHECK_YEARS", null, "No usable financial year or incorporation date");
@@ -158,7 +163,7 @@ export function runChecks({ company, filings, flags }, today = new Date()) {
   for (const form of YEARLY) {
     for (let year = first; year <= lastDue; year += 1) {
       if (!latest.has(`${form}|${label(year)}`)) {
-        add("missing", "MISSING_YEAR", null, `No ${form} for FY ${label(year)}`);
+        add("missing", "MISSING_YEAR", null, `No ${form} for FY ${label(year)}`, { form, year: label(year) });
       }
     }
   }

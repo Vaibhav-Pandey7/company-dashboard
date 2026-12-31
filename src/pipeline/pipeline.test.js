@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runChecks } from "./checks.js";
 import { buildModel } from "./buildModel.js";
+import { runPipeline } from "./runPipeline.js";
 
 const rec = (id, form, filedDate, extra = {}) => ({ id, form, filed: filedDate, filedDate, ...extra });
 const loan = { lender: "Bank", amount_inr: 100 };
@@ -60,5 +61,42 @@ describe("buildModel", () => {
     const model = build([born, rec("B", "Director left", "2023-01-01", { name: "  asha   RAO " })]);
     expect(model.overview.directors).toEqual([]);
     expect(model.flags.map((f) => f.code)).not.toContain("NOT_A_DIRECTOR");
+  });
+});
+
+describe("runPipeline", () => {
+  const data = { company: "T", filings: [{ id: "A", form: "Accounts", filed: "29/10/2019",
+    financial_year: "2018-19", unit: "lakhs", revenue: "2.5", profit: -1 }] };
+
+  it("returns a model without changing the input", () => {
+    const before = structuredClone(data);
+    const { ok, model } = runPipeline(data, new Date(2019, 11, 1));
+    expect(ok).toBe(true);
+    expect(model.questions.map((q) => q.text)).toContain("What caused the loss in FY 2018-19?");
+    expect(model.summary.length).toBeGreaterThan(0);
+    expect(data).toEqual(before);
+  });
+  it("reports bad JSON and a wrong shape", () => {
+    expect(runPipeline("{oops").ok).toBe(false);
+    expect(runPipeline({}).errors.length).toBeGreaterThan(0);
+  });
+});
+
+describe("year calculations", () => {
+  const check = (filings) =>
+    runChecks({ company: "T", filings, flags: [] }, new Date(2026, 11, 31)).flags;
+
+  it("expects no earlier FY for a January to March incorporation", () => {
+    const flags = check([rec("A", "Incorporation", "2023-02-15", { directors: ["X"], capital_inr: 1 })]);
+    const years = flags.filter((f) => f.code === "MISSING_YEAR").map((f) => f.year);
+    expect(years).not.toContain("2022-23");
+    expect(years).toContain("2023-24");
+  });
+  it("compares revenue with the nearest years, not the nearest rows", () => {
+    const acc = (id, fy, revenueInr) => rec(id, "Accounts", "2023-01-01",
+      { financial_year: fy, unit: "lakhs", revenue: revenueInr, profit: 0, revenueInr });
+    const flags = check([acc("A", "2010-11", 60), acc("B", "2020-21", 50),
+      acc("C", "2021-22", 1000), acc("D", "2022-23", 1000)]);
+    expect(flags.filter((f) => f.code === "SUSPECT_UNIT").map((f) => f.recordId)).toContain("B");
   });
 });
