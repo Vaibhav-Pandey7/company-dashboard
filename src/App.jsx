@@ -101,6 +101,31 @@ export default function App() {
           <UploadForm onUpload={handleUpload} errors={errors} />
         </aside>
       </div>
+      <footer className="mt-10 border-t border-rule py-5 text-center text-sm text-gray-500">
+        <p>Built with Effort and Tokens</p>
+
+        <div className="mt-2 flex justify-center gap-4">
+          <a
+            href="https://github.com/Vaibhav-Pandey7"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ledger underline underline-offset-4"
+          >
+            GitHub
+          </a>
+
+          <a
+            href="https://vaibhavpandey.is-a.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ledger underline underline-offset-4"
+          >
+            Portfolio
+          </a>
+        </div>
+
+        <p className="mt-2 text-xs">Made by Vaibhav · {new Date().getFullYear()}</p>
+      </footer>
     </div>
   );
 }
