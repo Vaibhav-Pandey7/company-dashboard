@@ -31,3 +31,9 @@ Loan registered, Loan repaid, Director joined, Director left.
 - The unit check compares nearby years and can misread real 10x growth.
 - Names must match apart from case and spacing.
 - The missing-year cutoff (31 January) is a simple rule, not a legal deadline.
+
+### Note on AI Chat Exports
+
+The conversations in `ai-chats/` were exported using a Claude chat export extension. The export process may not have captured all code snippets, images, attachments, or other content from the original conversations. Therefore, some parts of the conversations may be missing or incomplete.
+
+The final source code and implementation are available in the main project repository.
