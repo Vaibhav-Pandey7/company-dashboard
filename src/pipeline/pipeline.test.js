@@ -100,3 +100,21 @@ describe("year calculations", () => {
     expect(flags.filter((f) => f.code === "SUSPECT_UNIT").map((f) => f.recordId)).toContain("B");
   });
 });
+
+describe("broken files", () => {
+  const inc = { id: "1", form: "Incorporation", filed: "2020-05-01", directors: [], capital_inr: 1 };
+  const acc = { id: "2", form: "Accounts", filed: "2022-10-01", financial_year: "2021-22",
+    unit: "lakhs", revenue: 5, profit: 1 };
+  const go = (input) => runPipeline(input, new Date(2026, 11, 31));
+
+  it("rejects invalid JSON and empty filings", () => {
+    expect(go("{").ok).toBe(false);
+    expect(go({ company: "T", filings: [] }).ok).toBe(false);
+  });
+  it("handles one year of accounts and no directors", () => {
+    const { ok, model } = go({ company: "T", filings: [inc, acc] });
+    expect(ok).toBe(true);
+    expect(model.overview.directors).toEqual([]);
+    expect(model.overview.latest.year).toBe("2021-22");
+  });
+});
