@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import sample from "../data/sample.json";
 import { runPipeline } from "../pipeline/runPipeline.js";
 
 const STORAGE_KEY = "company-dashboard:json";
@@ -27,7 +26,8 @@ export function useCompanyData() {
   const [errors, setErrors] = useState([]);
   const [warning, setWarning] = useState("");
 
-  const { model } = useMemo(() => safeRun(saved ?? sample), [saved]);
+  // null until the user uploads a file
+  const model = useMemo(() => (saved ? safeRun(saved).model : null), [saved]);
 
   // Returns true on success. On failure the current dashboard stays.
   function upload(text) {
@@ -56,5 +56,5 @@ export function useCompanyData() {
     }
   }
 
-  return { model, errors, warning, isSample: saved === null, upload, reset };
+  return { model, errors, warning, upload, reset };
 }

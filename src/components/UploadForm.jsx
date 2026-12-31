@@ -17,14 +17,20 @@ export default function UploadForm({ onUpload, errors }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 border-y border-rule py-5">
+    <form onSubmit={handleSubmit} className="space-y-3">
       <label className="block font-semibold" htmlFor="file">Choose a JSON file</label>
-      <input id="file" type="file" accept=".json,application/json" onChange={handleFile} />
+      <input
+        id="file"
+        type="file"
+        accept=".json,application/json"
+        onChange={handleFile}
+        className="w-full rounded border-2 border-dashed border-rule bg-paper p-3 text-sm"
+      />
 
       <label className="block font-semibold" htmlFor="json">Or paste JSON</label>
       <textarea
         id="json"
-        rows={6}
+        rows={8}
         value={text}
         onChange={(event) => setText(event.target.value)}
         className="w-full rounded border border-rule bg-white p-2 font-mono text-sm"
@@ -33,9 +39,9 @@ export default function UploadForm({ onUpload, errors }) {
       <button
         type="submit"
         disabled={!text.trim()}
-        className="rounded bg-ledger px-4 py-2 font-semibold text-white disabled:opacity-40"
+        className="w-full rounded bg-ledger px-4 py-2 font-semibold text-white disabled:opacity-40"
       >
-        Show dashboard
+        Generate dashboard
       </button>
 
       {errors.length > 0 && (
