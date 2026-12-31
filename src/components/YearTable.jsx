@@ -7,7 +7,7 @@ export default function YearTable({ years }) {
     <section className="space-y-2">
       <h2 className="font-display text-xl">Year by year</h2>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left text-sm">
+        <table className="w-full min-w-xl text-left text-sm">
           <thead>
             <tr className="border-b border-rule">
               {["Financial year", "Revenue", "Profit", "Shareholders", "Notes"].map((h) => (
